@@ -59,6 +59,41 @@ func Test_CheckpointLifecycle(t *testing.T) {
 	}
 }
 
+func Test_GetCheckpointMissing(t *testing.T) {
+	c := newTestCheckpoint(t)
+
+	val, err := c.GetCheckpoint("streamName", "shardID")
+	if err != nil {
+		t.Fatalf("get checkpoint error: %v", err)
+	}
+	if val != "" {
+		t.Fatalf("expected empty checkpoint, got %s", val)
+	}
+}
+
+func Test_GetCheckpointError(t *testing.T) {
+	s, err := miniredis.Run()
+	if err != nil {
+		t.Fatalf("miniredis.Run() error = %v", err)
+	}
+	defer s.Close()
+
+	client := redis.NewClient(&redis.Options{Addr: s.Addr()})
+	defer client.Close()
+
+	c, err := New("app", WithClient(client))
+	if err != nil {
+		t.Fatalf("new checkpoint error: %v", err)
+	}
+
+	s.SetError("LOADING Redis is loading the dataset in memory")
+
+	val, err := c.GetCheckpoint("streamName", "shardID")
+	if err == nil {
+		t.Fatalf("expected get checkpoint error, got checkpoint %q", val)
+	}
+}
+
 func Test_SetEmptySeqNum(t *testing.T) {
 	c := newTestCheckpoint(t)
 
