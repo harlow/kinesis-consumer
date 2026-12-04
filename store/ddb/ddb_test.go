@@ -3,6 +3,7 @@ package ddb
 import (
 	"context"
 	"log"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -26,6 +27,17 @@ func TestNewCheckpoint(t *testing.T) {
 	}
 	if err != nil {
 		t.Errorf("new checkpoint error expected nil. got %v", err)
+	}
+}
+
+func TestNewCheckpointSDKConfigError(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("AWS_CONFIG_FILE", filepath.Join(dir, "config"))
+	t.Setenv("AWS_SHARED_CREDENTIALS_FILE", filepath.Join(dir, "credentials"))
+	t.Setenv("AWS_PROFILE", "missing")
+
+	if _, err := New("", ""); err == nil {
+		t.Fatal("expected error for missing AWS profile")
 	}
 }
 
