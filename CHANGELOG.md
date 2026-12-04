@@ -17,6 +17,7 @@ Fixes:
 * `ScanBatch`: serialize timed, size-based and final flushes for each shard. Before, the flush ticker drained the buffers outside the flush lock, so two batches of a shard could be processed and checkpointed out of order.
 * `ScanBatch`: after a retriable `GetRecords` error, start the shard iterator after the last buffered record. Before, it started where the shard scan started, so the callback got records again. `Scan` with `ErrSkipCheckpoint` keeps its behavior.
 * Redis store: return Redis errors from `GetCheckpoint`. Before, any error read as no checkpoint, so the scan started from the initial iterator type (`LATEST` by default) and skipped the records after the last checkpoint.
+* `New` and the DynamoDB store's `New`: return an error when the default AWS config cannot be loaded. Before, they called `log.Fatalf`, which exited the process before the caller could handle the error.
 
 ## v0.3.0 - 2018-12-28
 

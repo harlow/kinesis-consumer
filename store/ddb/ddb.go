@@ -58,7 +58,7 @@ func New(appName, tableName string, opts ...Option) (*Checkpoint, error) {
 	if ck.client == nil {
 		cfg, err := config.LoadDefaultConfig(context.TODO())
 		if err != nil {
-			log.Fatalf("unable to load SDK config, %v", err)
+			return nil, fmt.Errorf("unable to load SDK config: %w", err)
 		}
 		ck.client = dynamodb.NewFromConfig(cfg)
 	}
