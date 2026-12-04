@@ -2,6 +2,7 @@ package redis
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 
@@ -54,7 +55,13 @@ type Checkpoint struct {
 // GetCheckpoint fetches the checkpoint for a particular Shard.
 func (c *Checkpoint) GetCheckpoint(streamName, shardID string) (string, error) {
 	ctx := context.Background()
-	val, _ := c.client.Get(ctx, c.key(streamName, shardID)).Result()
+	val, err := c.client.Get(ctx, c.key(streamName, shardID)).Result()
+	if errors.Is(err, redis.Nil) {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
 	return val, nil
 }
 
